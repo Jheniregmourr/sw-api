@@ -1,0 +1,329 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+//@id: Define a chave primária da tabela.
+//@unique: Garante que não existam dois registros com o mesmo valor nesta coluna.
+//@default(): Define o valor padrão (define um valor automático para uma coluna quando um dado novo é inserido no banco de dados, caso nenhum valor seja passado).
+//@updatedAt: Atualiza a data automaticamente sempre que o registro for editado.
+//@map("nome_da_coluna"): Usa um nome diferente no banco de dados.
+
+model People {
+  id              Int               @id @default(autoincrement())
+  swapiid         Int
+  name            String
+  gender          String // Male or Female
+  height          Int
+  eye_color       String
+  hair_color      String
+  skin_color      String
+  birth_year      String // The birth year of the person, using the in-universe standard of BBY or ABY - Before the Battle of Yavin or After the Battle of Yavin. The Battle of Yavin is a battle that occurs at the end of Star Wars episode IV: A New Hope.
+  homeworld       String
+  starships       PeopleStarships[]
+  vehicles        PeopleVehicles[]
+  species         PeopleSpecies[]
+  films           PeopleFilm[]
+  created         DateTime          @default(now()) @map("created_at")
+  edited          DateTime          @updatedAt
+  url             String
+  plantsResidents PlantsResidents[]
+  speciesPeoples  SpeciesPeople[]
+  vehiclesPilots  VehiclesPilots[]
+  starshipsPilots StarshipsPilots[]
+  filmCharacters  FilmCharacters[]
+}
+
+model PeopleStarships {
+  peopleId    Int
+  starshipsId Int
+
+  people    People    @relation(fields: [peopleId], references: [id])
+  starships Starships @relation(fields: [starshipsId], references: [id])
+
+  @@id([peopleId, starshipsId])
+}
+
+model PeopleVehicles {
+  peopleId   Int
+  vehiclesId Int
+
+  people   People   @relation(fields: [peopleId], references: [id])
+  vehicles Vehicles @relation(fields: [vehiclesId], references: [id])
+
+  @@id([peopleId, vehiclesId])
+}
+
+model PeopleSpecies {
+  peopleId  Int
+  speciesId Int
+
+  people  People  @relation(fields: [peopleId], references: [id])
+  species Species @relation(fields: [speciesId], references: [id])
+
+  @@id([peopleId, speciesId])
+}
+
+model PeopleFilm {
+  peopleId Int
+  filmId   Int
+
+  people People @relation(fields: [peopleId], references: [id])
+  film   Films  @relation(fields: [filmId], references: [id])
+
+  @@id([peopleId, filmId])
+}
+
+model Planets {
+  id              Int               @id @default(autoincrement())
+  swapiid         Int
+  name            String
+  diameter        String //Diametro em km
+  rotation_period String //qtt de hrs para dar a volta no planeta
+  orbital_period  String //numero de dias que o plneta leva para dar completar a volta completa na sua estrela local (o sol do seu sistema solar)
+  gravity         String //gravidade 1 = normal, 2 é p dobro e 0,5 é a metade.
+  population      String
+  climate         String
+  terrain         String
+  surface_water   String //qtt de agua no planeta
+  residents       PlantsResidents[]
+  films           PlanetsFilms[]
+  created         DateTime          @default(now()) @map("created_at")
+  edited          DateTime          @updatedAt
+  url             String
+  filmPlanets     FilmPlanet[]
+}
+
+model PlantsResidents {
+  planetsId Int
+  peopleId  Int
+
+  planets Planets @relation(fields: [planetsId], references: [id])
+  people  People  @relation(fields: [peopleId], references: [id])
+
+  @@id([planetsId, peopleId])
+}
+
+model PlanetsFilms {
+  planetsId Int
+  filmsId   Int
+
+  planets Planets @relation(fields: [planetsId], references: [id])
+  films   Films   @relation(fields: [filmsId], references: [id])
+
+  @@id([planetsId, filmsId])
+}
+
+model Species {
+  id               Int             @id @default(autoincrement())
+  swapiid          Int
+  name             String
+  classification   String //mammal or reptile
+  designation      String //
+  average_height   String
+  average_lifespan String
+  eye_colors       String
+  hair_colors      String
+  skin_colors      String
+  language         String
+  homeworld        String
+  people           SpeciesPeople[]
+  films            SpeciesFilms[]
+  created          DateTime        @default(now()) @map("created_at")
+  edited           DateTime        @updatedAt
+  url              String
+  peopleSpecies    PeopleSpecies[]
+  filmSpecies      FilmSpecies[]
+}
+
+model SpeciesPeople {
+  speciesId Int
+  peopleId  Int
+
+  species Species @relation(fields: [speciesId], references: [id])
+  people  People  @relation(fields: [peopleId], references: [id])
+
+  @@id([speciesId, peopleId])
+}
+
+model SpeciesFilms {
+  speciesId Int
+  filmsId   Int
+
+  species Species @relation(fields: [speciesId], references: [id])
+  films   Films   @relation(fields: [filmsId], references: [id])
+
+  @@id([speciesId, filmsId])
+}
+
+model Vehicles {
+  id                     Int              @id @default(autoincrement())
+  swapiid                Int
+  name                   String
+  model                  String
+  vehicle_class          String //Wheeled or Repulsorcraft
+  manufacturer           String
+  lenght                 String
+  cost_in_credits        String //Preco em creditos galaticos
+  crew                   String //Qtt de pilotos q precisa
+  passengers             String //Qtt
+  max_atmosphering_speed String
+  cargo_capacity         String //Em kg
+  consumables            String
+  pilots                 VehiclesPilots[]
+  films                  VehiclesFilms[]
+  created                DateTime         @default(now()) @map("created_at")
+  edited                 DateTime         @updatedAt
+  url                    String
+  peopleVehicles         PeopleVehicles[]
+  filmVehicles           FilmVehicles[]
+}
+
+model VehiclesPilots {
+  vehiclesId Int
+  peopleId   Int
+
+  vehicles Vehicles @relation(fields: [vehiclesId], references: [id])
+  people   People   @relation(fields: [peopleId], references: [id])
+
+  @@id([vehiclesId, peopleId])
+}
+
+model VehiclesFilms {
+  vehiclesId Int
+  filmsId    Int
+
+  vehicles Vehicles @relation(fields: [vehiclesId], references: [id])
+  films    Films    @relation(fields: [filmsId], references: [id])
+
+  @@id([vehiclesId, filmsId])
+}
+
+model Starships {
+  id                     Int               @id @default(autoincrement())
+  swapiid                Int
+  name                   String
+  model                  String
+  starship_class         String //Starfighter or Deep Space Mobile Battlestation
+  manufacturer           String
+  lenght                 String
+  cost_in_credits        String //Preco em creditos galaticos
+  crew                   String //Qtt de pilotos q precisa
+  passengers             String //Qtt
+  max_atmosphering_speed String
+  cargo_capacity         String //Em kg
+  hyperdrive_rating      String
+  MGLT                   String //The Maximum number of Megalights this starship can travel in a standard hour
+  consumables            String
+  pilots                 StarshipsPilots[]
+  films                  StarshipsFilms[]
+  created                DateTime          @default(now()) @map("created_at")
+  edited                 DateTime          @updatedAt
+  url                    String
+  peopleStarships        PeopleStarships[]
+  filmStarships          FilmStarships[]
+}
+
+model StarshipsPilots {
+  starshipsId Int
+  peopleId    Int
+
+  starship Starships @relation(fields: [starshipsId], references: [id])
+  people   People    @relation(fields: [peopleId], references: [id])
+
+  @@id([starshipsId, peopleId])
+}
+
+model StarshipsFilms {
+  starshipsId Int
+  filmsId     Int
+
+  starship Starships @relation(fields: [starshipsId], references: [id])
+  films    Films     @relation(fields: [filmsId], references: [id])
+
+  @@id([starshipsId, filmsId])
+}
+
+model Films {
+  id             Int              @id @default(autoincrement())
+  swapiid        Int
+  title          String
+  episode_id     Int
+  opening_crawl  String
+  director       String
+  producer       String
+  release_date   DateTime
+  characters     FilmCharacters[]
+  species        FilmSpecies[]
+  starships      FilmStarships[]
+  vehicles       FilmVehicles[]
+  planets        FilmPlanet[]
+  created        DateTime         @default(now()) @map("created_at")
+  edited         DateTime         @updatedAt
+  url            String
+  peopleFilms    PeopleFilm[]
+  planetsFilms   PlanetsFilms[]
+  speciesFilms   SpeciesFilms[]
+  vehiclesFilms  VehiclesFilms[]
+  starshipsFilms StarshipsFilms[]
+}
+
+model FilmPlanet {
+  filmId   Int
+  planetId Int
+
+  film   Films   @relation(fields: [filmId], references: [id])
+  planet Planets @relation(fields: [planetId], references: [id])
+
+  @@id([filmId, planetId])
+}
+
+model FilmVehicles {
+  filmId     Int
+  vehiclesId Int
+
+  film     Films    @relation(fields: [filmId], references: [id])
+  vehicles Vehicles @relation(fields: [vehiclesId], references: [id])
+
+  @@id([filmId, vehiclesId])
+}
+
+model FilmStarships {
+  filmId      Int
+  starshipsId Int
+
+  film      Films     @relation(fields: [filmId], references: [id])
+  starships Starships @relation(fields: [starshipsId], references: [id])
+
+  @@id([filmId, starshipsId])
+}
+
+model FilmSpecies {
+  filmId    Int
+  speciesId Int
+
+  film    Films   @relation(fields: [filmId], references: [id])
+  species Species @relation(fields: [speciesId], references: [id])
+
+  @@id([filmId, speciesId])
+}
+
+model FilmCharacters {
+  filmId   Int
+  peopleId Int
+
+  film   Films  @relation(fields: [filmId], references: [id])
+  people People @relation(fields: [peopleId], references: [id])
+
+  @@id([filmId, peopleId])
+}
